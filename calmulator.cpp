@@ -31,6 +31,7 @@ void execute_instruction(std::string hex){
 
     if (bits[7] == 0) {
         registers[3] = num & 0b01111111;
+        log(std::string("MOV I ") + std::to_string(registers[3]));
     }
 
    int dst = (num & 0b00001100) >> 2;
@@ -38,7 +39,7 @@ void execute_instruction(std::string hex){
     if (bits[7] == 1){
         if (bits[6] == 1){
             if (bits[2] == 0) {
-                log(std::string("IN ")+ getRegisterName(src));
+                log(std::string("IN  ")+ getRegisterName(src));
                 if (ASM_MOCK) {
                     registers[src] = 0;
                 }else{
