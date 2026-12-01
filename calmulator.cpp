@@ -5,14 +5,17 @@
 #include <vector>
 
 int registers[4] = {0};
-const bool ASM_ENCODER = true;
-const bool ASM_MOCK = true;
+const bool ASM_DECODER = true;
+const bool ASM_HEX_LOG = true;
+const bool SHOW_BITS = false;
+const bool SILENT = true;
 
 void log(std::string text){
-  if (ASM_ENCODER) {
+  if (ASM_DECODER) {
     std::cout << text << "\n";
   }
 }
+
 
 char getRegisterName(int registerCode){
     switch (registerCode) {
@@ -27,12 +30,21 @@ char getRegisterName(int registerCode){
 void execute_instruction(std::string hex){
     unsigned long long num = std::stoull(hex, nullptr, 16);
 
+    if (ASM_HEX_LOG){
+        std::cout << hex << " ";
+    }
+
     std::bitset<8> bits(num);
+
+    if (SHOW_BITS){
+        std::cout << bits << " ";
+    }
 
     if (bits[7] == 0) {
         registers[3] = num & 0b01111111;
         log(std::string("MOV I ") + std::to_string(registers[3]));
     }
+
 
    int dst = (num & 0b00001100) >> 2;
    int src =  num & 0b00000011;
@@ -40,13 +52,13 @@ void execute_instruction(std::string hex){
         if (bits[6] == 1){
             if (bits[2] == 0) {
                 log(std::string("IN  ")+ getRegisterName(src));
-                if (ASM_MOCK) {
+                if (SILENT) {
                     registers[src] = 0;
                 }else{
                   std::cin >> registers[src];
                 }
             }else{
-              if (!ASM_MOCK) {
+              if (!SILENT) {
                 std::cout << registers[src] << "\n";
               }
                 log(std::string("OUT ")+ getRegisterName(src));
@@ -56,20 +68,20 @@ void execute_instruction(std::string hex){
            if (bits[5] == 0) {
              if (bits[4] == 0) {
                registers[dst] += registers[src];
-               log(std::string("ADD ")+ getRegisterName(src) +" "+getRegisterName(dst));
+               log(std::string("ADD ")+ getRegisterName(dst) +" "+getRegisterName(src));
              } else {
                registers[dst] -= registers[src];
-               log(std::string("SUB ")+ getRegisterName(src) +" "+getRegisterName(dst));
+               log(std::string("SUB ")+ getRegisterName(dst) +" "+getRegisterName(src));
              }
            } else {
              if (bits[4] == 0) {
                registers[dst] *= registers[src];
-               log(std::string("MUL ")+ getRegisterName(src) +" "+getRegisterName(dst));
+               log(std::string("MUL ")+ getRegisterName(dst) +" "+getRegisterName(src));
              } else {
                if (registers[src] == 0) {
                } else {
                  registers[dst] /= registers[src];
-               log(std::string("DIV ")+ getRegisterName(src) +" "+getRegisterName(dst));
+               log(std::string("DIV ")+ getRegisterName(dst) +" "+getRegisterName(src));
                }
              }
            }
@@ -93,7 +105,7 @@ std::vector<std::string_view> split_sv(std::string_view s, std::string_view deli
 }
 
 int main() {
-    std::string program = "C0 04 83 C1 A1 07 93 C4";
+    std::string program = "0xC0 0xC1 0xA1 0xC2 0x82 0x06 0xB3 0xC4";
     std::vector<std::string_view> split = split_sv(program, " ");
     for (int i = 0; i < split.size(); ++i) {
         execute_instruction(std::string(split[i]));
