@@ -78,10 +78,10 @@ void execute_instruction(std::string hex){
                registers[dst] *= registers[src];
                log(std::string("MUL ")+ getRegisterName(dst) +" "+getRegisterName(src));
              } else {
+               log(std::string("DIV ")+ getRegisterName(dst) +" "+getRegisterName(src));
                if (registers[src] == 0) {
                } else {
                  registers[dst] /= registers[src];
-               log(std::string("DIV ")+ getRegisterName(dst) +" "+getRegisterName(src));
                }
              }
            }
@@ -105,7 +105,7 @@ std::vector<std::string_view> split_sv(std::string_view s, std::string_view deli
 }
 
 int main() {
-    std::string program = "0xC0 0xC1 0xA1 0xC2 0x82 0x06 0xB3 0xC4";
+    std::string program = "0xC0 0xC1 0xA1 0xC2 0x04 0xBB 0x92 0x0F 0x83 0xC4";
     std::vector<std::string_view> split = split_sv(program, " ");
     for (int i = 0; i < split.size(); ++i) {
         execute_instruction(std::string(split[i]));
