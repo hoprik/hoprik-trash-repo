@@ -23,7 +23,7 @@ inline Instruction decode(std::string hex);
 inline Instruction encode(std::string instruction);
 inline std::bitset<8> encode_hex(const Instruction& instruction);
 inline void execute_instruction(const Instruction& instruction,
-                                std::istream& input, std::ostream& output);
+                                int input_value, std::ostream& output);
 inline void disassemble(const Instruction& instruction, std::ostream& output);
 inline int reg_from_name(char register_name);
 inline std::string bits_to_hex(std::bitset<8> bits);
@@ -110,11 +110,11 @@ inline std::bitset<8> encode_hex(const Instruction& instruction) {
 }
 
 inline void execute_instruction(const Instruction& instruction,
-                                std::istream& input, std::ostream& output) {
+                                int input_value, std::ostream& output) {
     if (instruction.command == "MOV") {
         registers[3] = instruction.data;
     } else if (instruction.command == "IN") {
-        input >> registers[instruction.register_a];
+        registers[instruction.register_a] = input_value;
     } else if (instruction.command == "OUT") {
         output << registers[instruction.register_a] << "\n";
     } else if (instruction.command == "ADD") {
