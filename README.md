@@ -11,6 +11,17 @@ so now my little projects will be here
 2. disassembler - расшифровает команды
 3. compiler - кодирует команды
 
+# Сборка отдельных программ
+
+Каждая программа собирается отдельно вместе с общей логикой из `calculator.h`:
+
+```sh
+g++ -std=c++17 execute.cpp -o execute
+g++ -std=c++17 disassembler.cpp -o disassembler
+g++ -std=c++17 compiler.cpp -o compiler
+```
+
+`execute` и `disassembler` читают строку с hex-командами. `execute` также читает значения для команд `IN` из стандартного ввода. `compiler` сначала читает количество команд, а затем сами команды — по одной на строку.
 
 # Таблица кодов смотри последний столбец
 
